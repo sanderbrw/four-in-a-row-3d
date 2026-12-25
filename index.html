@@ -1704,7 +1704,7 @@
     // Build all scene meshes once
     const meshes = {
       base: createBeveledBaseMesh(2.54, 0.62, 0.25, 0.23),
-      peg: createRoundedPegMesh(0.102, 20, 6),
+      peg: createRoundedPegMesh(0.095, 20, 6),
       bead: createBeadMesh(0.455, 32, 22),
       beam: createCylinderMesh(1.0, 18),
       socket: createRingMesh(0.095, 0.175, 24),
@@ -1716,12 +1716,12 @@
     // 8. Board Layout Geometry (Dynamic with Spread View)
     // =========================================================================
     function getBoardLayout(spread) {
-      const gridStep = 1.05 + spread * 0.54;    // 1.05 -> 1.59
-      const yStep = 0.785 + spread * 0.405;     // 0.785 -> 1.19
+      const gridStep = 1.38 + spread * 0.54;    // 1.38 -> 1.92
+      const yStep = 0.785 + spread * 0.44;      // 0.785 -> 1.225
       const yBase = 0.386 + spread * 0.18;      // center of bottom bead
       const topBeadTop = yBase + 3 * yStep + 0.384;
       const pegHeight = topBeadTop + 0.25 + spread * 0.08;
-      const baseHalfTop = 1.5 * gridStep + 0.68;
+      const baseHalfTop = 1.5 * gridStep + 0.72;
       const baseScaleXZ = baseHalfTop / 2.29;   // matches meshes.base topHalf (2.54 - 0.25)
       return { gridStep, yStep, yBase, pegHeight, baseScaleXZ };
     }
@@ -1744,7 +1744,7 @@
     const DEFAULT_CAM = {
       yaw: 0.68,
       pitch: 0.56,
-      dist: 12.5,
+      dist: 14.2,
       pan: [0, 1.28, 0],
     };
 
@@ -1782,17 +1782,17 @@
 
     function clampCamTargets() {
       cam.targetPitch = Math.max(-0.28, Math.min(1.50, cam.targetPitch));
-      cam.targetDist = Math.max(5.2, Math.min(22.0, cam.targetDist));
-      cam.targetPan[0] = Math.max(-4.5, Math.min(4.5, cam.targetPan[0]));
+      cam.targetDist = Math.max(5.2, Math.min(26.0, cam.targetDist));
+      cam.targetPan[0] = Math.max(-5.5, Math.min(5.5, cam.targetPan[0]));
       cam.targetPan[1] = Math.max(-1.2, Math.min(4.8, cam.targetPan[1]));
-      cam.targetPan[2] = Math.max(-4.5, Math.min(4.5, cam.targetPan[2]));
+      cam.targetPan[2] = Math.max(-5.5, Math.min(5.5, cam.targetPan[2]));
     }
 
     function getCameraFovy() {
       const aspect = canvas.width / Math.max(canvas.height, 1);
       const baseFov = (42 * Math.PI) / 180;
       return aspect < 1
-        ? 2 * Math.atan(Math.tan(baseFov * 0.5) / Math.max(aspect, 0.56))
+        ? 2 * Math.atan(Math.tan(baseFov * 0.5) / Math.max(aspect, 0.52))
         : baseFov;
     }
 
@@ -1857,7 +1857,7 @@
     function pickPeg(clientX, clientY) {
       const ray = screenToRay(clientX, clientY);
       const layout = getBoardLayout(cam.spread);
-      const hitR = 0.46 * (1 + 0.08 * cam.spread);
+      const hitR = 0.48 * (1 + 0.08 * cam.spread);
       const yMin = 0;
       const yMax = layout.pegHeight + 0.14;
       let bestT = Infinity;
