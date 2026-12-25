@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>4 in a Row 3D</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --background: #f5f2ec;
+      --card: #ffffff;
+      --card-border: #e4ddd1;
+      --border: #e4ddd1;
+      --foreground: #261d14;
+      --muted-foreground: #6e5e4e;
+      --primary: #8a5628;
+      --primary-foreground: #fffaf3;
+      --error: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #171411;
+        --card: #221d18;
+        --card-border: #3a3128;
+        --border: #3a3128;
+        --foreground: #f4ece2;
+        --muted-foreground: #b2a392;
+        --primary: #d19452;
+        --primary-foreground: #1b120a;
+        --error: #ef4444;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    h1, h2, p {
+      margin: 0;
+    }
+
+    .bg-page { background-color: var(--background); }
+    .bg-divider { background-color: var(--border); }
+    .border-divider { border-color: var(--border); }
+    .text-fg { color: var(--foreground); }
+    .text-muted { color: var(--muted-foreground); }
+    .dot-primary { background-color: var(--primary); }
+
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .fixed { position: fixed; }
+    .absolute { position: absolute; }
+    .relative { position: relative; }
+    .inset-0 { inset: 0; }
+    .top-3 { top: 0.75rem; }
+    .top-16 { top: 4rem; }
+    .top-full { top: 100%; }
+    .bottom-3 { bottom: 0.75rem; }
+    .left-3 { left: 0.75rem; }
+    .right-3 { right: 0.75rem; }
+    .right-0 { right: 0; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-20 { z-index: 20; }
+    .z-30 { z-index: 30; }
+
+    .mt-2 { margin-top: 0.5rem; }
+    .ml-1 { margin-left: 0.25rem; }
+    .mx-0\.5 { margin-left: 0.125rem; margin-right: 0.125rem; }
+
+    .w-full { width: 100%; }
+    .w-56 { width: 14rem; }
+    .w-6 { width: 1.5rem; }
+    .w-2 { width: 0.5rem; }
+    .w-px { width: 1px; }
+    .h-5 { height: 1.25rem; }
+    .h-4 { height: 1rem; }
+    .h-2 { height: 0.5rem; }
+    .max-w-full { max-width: 100%; }
+    .max-w-sm { max-width: 24rem; }
+    .min-w-0 { min-width: 0; }
+
+    .hidden { display: none; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+
+    .p-3 { padding: 0.75rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .pl-1 { padding-left: 0.25rem; }
+    .pt-1 { padding-top: 0.25rem; }
+
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border-l { border-left: 1px solid var(--border); }
+    .border-t { border-top: 1px solid var(--border); }
+
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-tight { line-height: 1.25; }
+    .text-center { text-align: center; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+
+    .opacity-0 { opacity: 0; }
+    .opacity-80 { opacity: 0.8; }
+    .transition-opacity { transition-property: opacity; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+    .duration-150 { transition-duration: 150ms; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+
+    @media (min-width: 640px) {
+      .sm\:flex { display: flex; }
+      .sm\:inline { display: inline; }
+      .sm\:inline-flex { display: inline-flex; }
+      .sm\:hidden { display: none; }
+    }
+
+    @media (min-width: 768px) {
+      .md\:flex { display: flex; }
+      .md\:block { display: block; }
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    #scene-wrap {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 42%,
+          color-mix(in srgb, var(--card) 92%, var(--background)) 0%,
+          var(--background) 78%);
+    }
+
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    #gl-canvas.mode-pan {
+      cursor: move;
+    }
+    #gl-canvas.is-dragging {
+      cursor: grabbing;
+    }
+    #gl-canvas.is-hovering-peg {
+      cursor: pointer;
+    }
+
+    .hud-glass {
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid color-mix(in srgb, var(--card-border) 90%, transparent);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .bead-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .bead-light {
+      background: radial-gradient(circle at 32% 28%, #fbf0d9 0%, #e6c289 48%, #b88a4f 100%);
+      border: 1px solid rgba(110, 74, 34, 0.35);
+    }
+    .bead-dark {
+      background: radial-gradient(circle at 32% 28%, #8b5434 0%, #522916 48%, #281108 100%);
+      border: 1px solid rgba(255, 224, 190, 0.22);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.65rem;
+      border-radius: 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--foreground);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 90ms ease;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .ctrl-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+    .ctrl-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .ctrl-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .ctrl-btn.is-subtle {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 0.7rem;
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    }
+    .seg-btn {
+      padding: 0.3rem 0.58rem;
+      border-radius: 0.52rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover:not(.is-active) {
+      color: var(--foreground);
+    }
+    .seg-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+
+    #win-banner {
+      transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #win-banner.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -10px) scale(0.96);
+    }
+
+    #options-popover {
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    #options-popover.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.84); opacity: 0.72; }
+    }
+    .thinking-pulse {
+      animation: pulseDot 900ms ease-in-out infinite;
+    }
+
+    select.ctrl-select {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      border-radius: 0.55rem;
+      padding: 0.28rem 0.5rem;
+      cursor: pointer;
+      outline: none;
+    }
+    select.ctrl-select option {
+      background: var(--card);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-page text-fg antialiased">
+  <div id="scene-wrap">
+    <canvas id="gl-canvas" aria-label="Interactive 3D Four in a Row wooden game board"></canvas>
+
+    <!-- No-WebGL fallback message -->
+    <div id="webgl-error" class="hidden fixed inset-0 flex items-center justify-center p-6">
+      <div class="hud-glass rounded-2xl p-6 max-w-sm text-center space-y-2">
+        <h2 class="text-base font-semibold">WebGL unavailable</h2>
+        <p class="text-xs text-muted">This 3D game requires WebGL to render the wooden board and beads.</p>
+      </div>
+    </div>
+
+    <!-- Top Floating HUD -->
+    <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+      <!-- Left: Title + Status Pill -->
+      <div class="hud-glass pointer-events-auto rounded-2xl px-3 py-2 flex items-center gap-3 max-w-full">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="relative w-6 h-5 shrink-0 flex items-center">
+            <span class="bead-swatch bead-dark" style="position:absolute; left:0; top:3px; width:13px; height:13px;"></span>
+            <span class="bead-swatch bead-light" style="position:absolute; left:8px; top:3px; width:13px; height:13px;"></span>
+          </div>
+          <h1 class="text-sm font-semibold tracking-tight whitespace-nowrap">4 in a Row 3D</h1>
+        </div>
+
+        <div class="h-5 w-px bg-divider shrink-0"></div>
+
+        <!-- Turn / Status -->
+        <div id="status-pill" class="flex items-center gap-2 text-xs font-medium min-w-0">
+          <span id="status-swatch" class="bead-swatch bead-light"></span>
+          <span id="status-text" class="whitespace-nowrap truncate">Light Wood's turn</span>
+        </div>
+
+        <!-- Bead Counter (hidden on super tight mobile) -->
+        <div class="hidden md:flex items-center gap-2.5 pl-1 border-l border-divider text-xs tabular-nums text-muted">
+          <span class="inline-flex items-center gap-1" title="Light Wood beads left">
+            <span class="bead-swatch bead-light" style="width:10px; height:10px;"></span>
+            <span id="count-light">32</span>
+          </span>
+          <span class="inline-flex items-center gap-1" title="Dark Wood beads left">
+            <span class="bead-swatch bead-dark" style="width:10px; height:10px;"></span>
+            <span id="count-dark">32</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Game Controls (Desktop inline, Mobile popover) -->
+      <div class="relative flex items-center gap-2 pointer-events-auto">
+        <div class="hud-glass rounded-2xl px-2 py-1.5 flex items-center gap-1.5">
+          <!-- Desktop-only Mode & Difficulty -->
+          <div class="hidden sm:flex items-center gap-1.5">
+            <div class="seg-group" role="group" aria-label="Game mode">
+              <button id="btn-mode-ai" class="seg-btn is-active" type="button">vs AI</button>
+              <button id="btn-mode-2p" class="seg-btn" type="button">2 Players</button>
+            </div>
+            <select id="select-difficulty" class="ctrl-select" aria-label="AI Difficulty">
+              <option value="casual">Casual</option>
+              <option value="smart" selected>Smart</option>
+              <option value="master">Master</option>
+            </select>
+            <div class="h-4 w-px bg-divider mx-0.5"></div>
+          </div>
+
+          <button id="btn-undo" class="ctrl-btn" type="button" title="Undo last move (Z)" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+            <span class="hidden sm:inline">Undo</span>
+          </button>
+
+          <button id="btn-new" class="ctrl-btn is-subtle" type="button" title="Start a new game">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="hidden sm:inline">New</span>
+          </button>
+
+          <button id="btn-sound" class="hidden sm:inline-flex ctrl-btn" type="button" title="Toggle wood sound effects" aria-label="Toggle sound">
+            <svg id="icon-sound-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-sound-off" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+
+          <!-- Mobile Options Toggle -->
+          <button id="btn-options" class="sm:hidden ctrl-btn" type="button" aria-label="Game options" aria-expanded="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="var(--card)"/><circle cx="16" cy="12" r="2" fill="var(--card)"/><circle cx="10" cy="18" r="2" fill="var(--card)"/></svg>
+          </button>
+        </div>
+
+        <!-- Mobile Options Popover -->
+        <div id="options-popover" class="is-hidden sm:hidden hud-glass absolute right-0 top-full mt-2 w-56 rounded-2xl p-3 space-y-3 z-30">
+          <div class="space-y-1.5">
+            <div class="text-xs font-medium text-muted">Mode</div>
+            <div class="seg-group w-full" role="group" aria-label="Mobile game mode">
+              <button id="btn-mode-ai-m" class="seg-btn is-active flex-1" type="button">vs AI</button>
+              <button id="btn-mode-2p-m" class="seg-btn flex-1" type="button">2 Players</button>
+            </div>
+          </div>
+          <div id="mobile-diff-wrap" class="space-y-1.5">
+            <div class="text-xs font-medium text-muted">AI Difficulty</div>
+            <select id="select-difficulty-m" class="ctrl-select w-full">
+              <option value="casual">Casual</option>
+              <option value="smart" selected>Smart</option>
+              <option value="master">Master</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-divider">
+            <span class="text-xs text-muted">Beads left</span>
+            <div class="flex items-center gap-2.5 text-xs tabular-nums">
+              <span class="inline-flex items-center gap-1"><span class="bead-swatch bead-light" style="width:10px;height:10px;"></span><span id="count-light-m">32</span></span>
+              <span class="inline-flex items-center gap-1"><span class="bead-swatch bead-dark" style="width:10px;height:10px;"></span><span id="count-dark-m">32</span></span>
+            </div>
+          </div>
+          <button id="btn-sound-m" class="ctrl-btn is-subtle w-full justify-between" type="button">
+            <span>Wood Sound</span>
+            <span id="sound-label-m" class="text-muted">On</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Win / Draw Banner -->
+    <div id="win-banner" class="is-hidden fixed top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
+      <div class="hud-glass rounded-2xl px-4 py-2.5 flex items-center gap-3">
+        <span id="win-swatch" class="bead-swatch bead-light"></span>
+        <div class="flex flex-col">
+          <span id="win-title" class="text-sm font-semibold leading-tight">Light Wood Wins!</span>
+          <span id="win-subtitle" class="text-xs text-muted leading-tight">4 in a row — drag to inspect the line</span>
+        </div>
+        <button id="btn-play-again" class="ctrl-btn is-active ml-1" type="button">Play Again</button>
+      </div>
+    </div>
+
+    <!-- Bottom Floating Camera & Peg Bar -->
+    <footer class="fixed bottom-3 left-3 right-3 z-20 flex flex-col items-center gap-2 pointer-events-none">
+      <!-- Dynamic hovered peg badge -->
+      <div id="peg-badge" class="hud-glass rounded-full px-3 py-1 text-xs font-medium tabular-nums flex items-center gap-2 opacity-0 transition-opacity duration-150">
+        <span id="peg-badge-dot" class="w-2 h-2 rounded-full dot-primary"></span>
+        <span id="peg-badge-text">Peg A1 · Level 1/4</span>
+      </div>
+
+      <!-- Camera Control Dock -->
+      <div class="hud-glass pointer-events-auto rounded-2xl px-2 py-1.5 flex flex-wrap items-center justify-center gap-1 max-w-full">
+        <div class="seg-group" role="group" aria-label="Drag mode">
+          <button id="btn-drag-rotate" class="seg-btn is-active flex items-center gap-1" type="button" title="Left-drag orbits the board">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            Rotate
+          </button>
+          <button id="btn-drag-pan" class="seg-btn flex items-center gap-1" type="button" title="Left-drag pans the camera (or right-drag / Shift+drag anytime)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            Pan
+          </button>
+        </div>
+
+        <div class="h-4 w-px bg-divider mx-0.5"></div>
+
+        <button id="btn-zoom-out" class="ctrl-btn px-2" type="button" title="Zoom out (−)" aria-label="Zoom out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="btn-zoom-in" class="ctrl-btn px-2" type="button" title="Zoom in (+)" aria-label="Zoom in">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+
+        <div class="h-4 w-px bg-divider mx-0.5"></div>
+
+        <button id="btn-spread" class="ctrl-btn" type="button" title="Expand pegs & layers to see inside (E)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2M9 15l-6 6"/><path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/></svg>
+          <span>Spread</span>
+        </button>
+
+        <button id="btn-reset-view" class="ctrl-btn" type="button" title="Reset camera view (R)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+
+      <p class="hidden md:block text-xs text-muted select-none opacity-80">
+        Drag to rotate &middot; Right-drag or Shift-drag to pan &middot; Scroll to zoom &middot; Click a peg to drop
+      </p>
+    </footer>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // 1. Constants & 4x4x4 Rules (76 Winning Lines)
+    // =========================================================================
+    const SIZE = 4;
+    const EMPTY = 0, LIGHT = 1, DARK = 2;
+    const COLS = ["A", "B", "C", "D"];
+
+    const cellIdx = (x, z, y) => (x << 4) | (z << 2) | y;
+    const pegIdx = (x, z) => (x << 2) | z;
+
+    function buildWinLines() {
+      const lines = [];
+      const dirs = [];
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            if (dx === 0 && dz === 0 && dy === 0) continue;
+            // Canonical positive direction so each line is counted once
+            if (dx > 0 || (dx === 0 && dz > 0) || (dx === 0 && dz === 0 && dy > 0)) {
+              dirs.push([dx, dz, dy]);
+            }
+          }
+        }
+      }
+      for (let x = 0; x < SIZE; x++) {
+        for (let z = 0; z < SIZE; z++) {
+          for (let y = 0; y < SIZE; y++) {
+            for (let i = 0; i < dirs.length; i++) {
+              const [dx, dz, dy] = dirs[i];
+              const ex = x + 3 * dx;
+              const ez = z + 3 * dz;
+              const ey = y + 3 * dy;
+              if (ex >= 0 && ex < SIZE && ez >= 0 && ez < SIZE && ey >= 0 && ey < SIZE) {
+                lines.push([
+                  cellIdx(x, z, y),
+                  cellIdx(x + dx, z + dz, y + dy),
+                  cellIdx(x + 2 * dx, z + 2 * dz, y + 2 * dy),
+                  cellIdx(ex, ez, ey),
+                ]);
+              }
+            }
+          }
+        }
+      }
+      return lines;
+    }
+
+    const WIN_LINES = buildWinLines(); // Exactly 76 winning lines
+    const CELL_LINES = Array.from({ length: 64 }, () => []);
+    WIN_LINES.forEach((line, li) => {
+      line.forEach((ci) => CELL_LINES[ci].push(li));
+    });
+
+    function idxToCoord(ci) {
+      return { x: (ci >> 4) & 3, z: (ci >> 2) & 3, y: ci & 3 };
+    }
+
+    // Center bias for move ordering & quiet position scoring
+    const CELL_WEIGHT = new Float32Array(64);
+    for (let x = 0; x < SIZE; x++) {
+      for (let z = 0; z < SIZE; z++) {
+        for (let y = 0; y < SIZE; y++) {
+          const ci = cellIdx(x, z, y);
+          const cx = (x === 1 || x === 2) ? 1 : 0;
+          const cz = (z === 1 || z === 2) ? 1 : 0;
+          const cy = (y === 1 || y === 2) ? 1 : 0;
+          CELL_WEIGHT[ci] = CELL_LINES[ci].length * 1.4 + (cx + cz + cy) * 2.2;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2. Game State
+    // =========================================================================
+    const state = {
+      board: new Int8Array(64),
+      heights: new Int8Array(16),
+      lineCount1: new Int8Array(WIN_LINES.length),
+      lineCount2: new Int8Array(WIN_LINES.length),
+      history: [],
+      turn: LIGHT,
+      mode: "ai",          // "ai" | "2p"
+      difficulty: "smart", // "casual" | "smart" | "master"
+      winner: EMPTY,       // EMPTY | LIGHT | DARK | -1 (draw)
+      winningLine: null,   // [ci0, ci1, ci2, ci3]
+      winningSet: new Set(),
+      lastMove: null,      // { x, z, y, player }
+      aiThinking: false,
+      aiTimer: null,
+      moveCount: 0,
+      soundEnabled: true,
+    };
+
+    // Active bead drop animations keyed by cellIdx
+    const dropAnims = new Map();
+    let beadSeeds = new Float32Array(64 * 4);
+    for (let i = 0; i < 64; i++) {
+      // Deterministic per-slot wood-grain orientation & offset
+      const s = i + 1;
+      beadSeeds[i * 4 + 0] = Math.sin(s * 12.9898) * 1.4;
+      beadSeeds[i * 4 + 1] = Math.cos(s * 78.233) * 1.4;
+      beadSeeds[i * 4 + 2] = Math.sin(s * 39.425) * 3.14159;
+      beadSeeds[i * 4 + 3] = Math.cos(s * 17.713) * 3.14159;
+    }
+
+    function applyMoveToState(x, z, player) {
+      const pi = pegIdx(x, z);
+      const y = state.heights[pi];
+      const ci = cellIdx(x, z, y);
+      state.board[ci] = player;
+      state.heights[pi] = y + 1;
+      state.moveCount++;
+      const arr = player === LIGHT ? state.lineCount1 : state.lineCount2;
+      const lines = CELL_LINES[ci];
+      let winLine = null;
+      for (let i = 0; i < lines.length; i++) {
+        const li = lines[i];
+        arr[li]++;
+        if (arr[li] === 4 && !winLine) winLine = WIN_LINES[li];
+      }
+      return { x, z, y, ci, winLine };
+    }
+
+    function revertMoveFromState(move) {
+      const pi = pegIdx(move.x, move.z);
+      state.board[move.ci] = EMPTY;
+      state.heights[pi] = move.y;
+      state.moveCount--;
+      const arr = move.player === LIGHT ? state.lineCount1 : state.lineCount2;
+      const lines = CELL_LINES[move.ci];
+      for (let i = 0; i < lines.length; i++) {
+        arr[lines[i]]--;
+      }
+    }
+
+    // =========================================================================
+    // 3. Procedural Wood Sound Effects (Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    let noiseBuffer = null;
+
+    function ensureAudio() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        // Pre-bake tiny noise burst for wood tap transient
+        const len = Math.floor(audioCtx.sampleRate * 0.08);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+        }
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playWoodClack(heightLevel, player, isBounce) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const pitchShift = 1 + heightLevel * 0.065 + (player === LIGHT ? 0.08 : -0.06);
+      const gainScale = isBounce ? 0.32 : 0.72;
+
+      // Resonant wooden body knock
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(295 * pitchShift, now);
+      osc.frequency.exponentialRampToValueAtTime(118 * pitchShift, now + 0.055);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.26 * gainScale, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+
+      // Crisp woody click transient
+      if (noiseBuffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1250 * pitchShift, now);
+        filter.Q.setValueAtTime(2.6, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.22 * gainScale, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        src.connect(filter);
+        filter.connect(ng);
+        ng.connect(ctx.destination);
+        src.start(now);
+      }
+    }
+
+    function playWinChime() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392.0, 493.88, 587.33, 783.99];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.6);
+      });
+    }
+
+    // =========================================================================
+    // 4. Smart 4x4x4 Alpha-Beta AI
+    // =========================================================================
+    function createAIContext() {
+      return {
+        board: new Int8Array(state.board),
+        heights: new Int8Array(state.heights),
+        c1: new Int8Array(state.lineCount1),
+        c2: new Int8Array(state.lineCount2),
+      };
+    }
+
+    function aiEval(ai, player) {
+      const my = player === LIGHT ? ai.c1 : ai.c2;
+      const op = player === LIGHT ? ai.c2 : ai.c1;
+      let score = 0;
+
+      for (let li = 0; li < WIN_LINES.length; li++) {
+        const m = my[li];
+        const o = op[li];
+        if (m > 0 && o > 0) continue; // blocked line
+        if (m === 3) {
+          // Bonus if completing cell is immediately playable
+          const line = WIN_LINES[li];
+          let ready = false;
+          for (let k = 0; k < 4; k++) {
+            const ci = line[k];
+            if (ai.board[ci] === EMPTY) {
+              const x = (ci >> 4) & 3, z = (ci >> 2) & 3, y = ci & 3;
+              ready = (ai.heights[pegIdx(x, z)] === y);
+              break;
+            }
+          }
+          score += ready ? 260 : 95;
+        } else if (m === 2) {
+          score += 18;
+        } else if (m === 1) {
+          score += 3;
+        } else if (o === 3) {
+          const line = WIN_LINES[li];
+          let ready = false;
+          for (let k = 0; k < 4; k++) {
+            const ci = line[k];
+            if (ai.board[ci] === EMPTY) {
+              const x = (ci >> 4) & 3, z = (ci >> 2) & 3, y = ci & 3;
+              ready = (ai.heights[pegIdx(x, z)] === y);
+              break;
+            }
+          }
+          score -= ready ? 300 : 105;
+        } else if (o === 2) {
+          score -= 20;
+        } else if (o === 1) {
+          score -= 3;
+        }
+      }
+
+      // Positional center bias
+      for (let ci = 0; ci < 64; ci++) {
+        const v = ai.board[ci];
+        if (v === EMPTY) continue;
+        score += (v === player ? 1 : -1) * CELL_WEIGHT[ci] * 0.28;
+      }
+      return score;
+    }
+
+    function aiCreatesThreat(ai, ci, player) {
+      const arr = player === LIGHT ? ai.c1 : ai.c2;
+      const opp = player === LIGHT ? ai.c2 : ai.c1;
+      const lines = CELL_LINES[ci];
+      let threats = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const li = lines[i];
+        if (opp[li] === 0 && arr[li] === 2) threats++;
+      }
+      return threats;
+    }
+
+    function aiIsImmediateWin(ai, ci, player) {
+      const arr = player === LIGHT ? ai.c1 : ai.c2;
+      const lines = CELL_LINES[ci];
+      for (let i = 0; i < lines.length; i++) {
+        if (arr[lines[i]] === 3) return true;
+      }
+      return false;
+    }
+
+    function aiMake(ai, pi, player) {
+      const x = (pi >> 2) & 3, z = pi & 3;
+      const y = ai.heights[pi];
+      const ci = cellIdx(x, z, y);
+      ai.board[ci] = player;
+      ai.heights[pi] = y + 1;
+      const arr = player === LIGHT ? ai.c1 : ai.c2;
+      const lines = CELL_LINES[ci];
+      let win = false;
+      for (let i = 0; i < lines.length; i++) {
+        const li = lines[i];
+        arr[li]++;
+        if (arr[li] === 4) win = true;
+      }
+      return { ci, win };
+    }
+
+    function aiUnmake(ai, pi, ci, player) {
+      ai.board[ci] = EMPTY;
+      ai.heights[pi]--;
+      const arr = player === LIGHT ? ai.c1 : ai.c2;
+      const lines = CELL_LINES[ci];
+      for (let i = 0; i < lines.length; i++) {
+        arr[lines[i]]--;
+      }
+    }
+
+    function aiOrderMoves(ai, player) {
+      const opp = player === LIGHT ? DARK : LIGHT;
+      const moves = [];
+      for (let pi = 0; pi < 16; pi++) {
+        const y = ai.heights[pi];
+        if (y >= SIZE) continue;
+        const x = (pi >> 2) & 3, z = pi & 3;
+        const ci = cellIdx(x, z, y);
+        let order = CELL_WEIGHT[ci];
+        if (aiIsImmediateWin(ai, ci, player)) order += 10000;
+        else if (aiIsImmediateWin(ai, ci, opp)) order += 5000;
+        else {
+          order += aiCreatesThreat(ai, ci, player) * 45;
+          order += aiCreatesThreat(ai, ci, opp) * 35;
+          // Penalize giving opponent an immediate win directly above
+          if (y < 3) {
+            const above = cellIdx(x, z, y + 1);
+            if (aiIsImmediateWin(ai, above, opp)) order -= 1200;
+          }
+        }
+        moves.push({ pi, order });
+      }
+      moves.sort((a, b) => b.order - a.order);
+      return moves;
+    }
+
+    function negamax(ai, depth, alpha, beta, player, deadline) {
+      if (depth === 0 || performance.now() > deadline) {
+        return aiEval(ai, player);
+      }
+      const moves = aiOrderMoves(ai, player);
+      if (moves.length === 0) return 0;
+
+      const opp = player === LIGHT ? DARK : LIGHT;
+      let best = -1e9;
+      for (let i = 0; i < moves.length; i++) {
+        const pi = moves[i].pi;
+        const { ci, win } = aiMake(ai, pi, player);
+        let val;
+        if (win) {
+          val = 100000 + depth * 1000;
+        } else {
+          val = -negamax(ai, depth - 1, -beta, -alpha, opp, deadline);
+        }
+        aiUnmake(ai, pi, ci, player);
+        if (val > best) best = val;
+        if (val > alpha) alpha = val;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+
+    function chooseAIMove(player, difficulty) {
+      const ai = createAIContext();
+      const opp = player === LIGHT ? DARK : LIGHT;
+      const legal = [];
+      for (let pi = 0; pi < 16; pi++) {
+        const y = ai.heights[pi];
+        if (y < SIZE) {
+          const x = (pi >> 2) & 3, z = pi & 3;
+          legal.push({ pi, x, z, y, ci: cellIdx(x, z, y) });
+        }
+      }
+      if (legal.length === 0) return null;
+
+      // 1. Always take an immediate winning move
+      for (let i = 0; i < legal.length; i++) {
+        if (aiIsImmediateWin(ai, legal[i].ci, player)) return { x: legal[i].x, z: legal[i].z };
+      }
+      // 2. Always block an immediate opponent winning move
+      for (let i = 0; i < legal.length; i++) {
+        if (aiIsImmediateWin(ai, legal[i].ci, opp)) return { x: legal[i].x, z: legal[i].z };
+      }
+
+      const depth = difficulty === "casual" ? 2 : (difficulty === "smart" ? 3 : 4);
+      const timeBudget = difficulty === "master" ? 460 : 280;
+      const deadline = performance.now() + timeBudget;
+      const ordered = aiOrderMoves(ai, player);
+      const jitter = difficulty === "casual" ? 55 : (difficulty === "smart" ? 6 : 0);
+
+      let bestMove = ordered[0].pi;
+      let bestScore = -1e9;
+      let alpha = -1e9;
+      const beta = 1e9;
+
+      for (let i = 0; i < ordered.length; i++) {
+        const pi = ordered[i].pi;
+        const x = (pi >> 2) & 3, z = pi & 3;
+        const y = ai.heights[pi];
+        const { ci, win } = aiMake(ai, pi, player);
+        let score;
+        if (win) {
+          score = 100000;
+        } else {
+          score = -negamax(ai, depth - 1, -beta, -alpha, opp, deadline);
+          // Slight tie-breaker for double-threats / avoiding feeding win right above
+          if (y < 3 && aiIsImmediateWin(ai, cellIdx(x, z, y + 1), opp)) {
+            score -= 6500;
+          }
+          if (difficulty === "master") {
+            score += aiCreatesThreat(ai, ci, player) * 14;
+          }
+        }
+        aiUnmake(ai, pi, ci, player);
+        if (jitter > 0) score += (Math.random() - 0.5) * jitter;
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = pi;
+        }
+        if (score > alpha && jitter === 0) alpha = score;
+      }
+
+      return { x: (bestMove >> 2) & 3, z: bestMove & 3 };
+    }
+
+    // =========================================================================
+    // 5. Minimal Linear Algebra (Column-Major Mat4 & Exact Mat3 Normal Matrix)
+    // =========================================================================
+    const Mat4 = {
+      create() {
+        const m = new Float32Array(16);
+        m[0] = m[5] = m[10] = m[15] = 1;
+        return m;
+      },
+      perspective(out, fovy, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovy * 0.5);
+        const nf = 1.0 / (near - far);
+        out.fill(0);
+        out[0] = f / aspect;
+        out[5] = f;
+        out[10] = (far + near) * nf;
+        out[11] = -1;
+        out[14] = 2 * far * near * nf;
+        return out;
+      },
+      lookAt(out, eye, target, up) {
+        let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+        out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+        out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+        out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+        out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+        out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+        out[15] = 1;
+        return out;
+      },
+      multiply(out, a, b) {
+        const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
+        const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+        const a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
+        const a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+        for (let col = 0; col < 4; col++) {
+          const i = col * 4;
+          const b0 = b[i], b1 = b[i + 1], b2 = b[i + 2], b3 = b[i + 3];
+          out[i]     = a00 * b0 + a10 * b1 + a20 * b2 + a30 * b3;
+          out[i + 1] = a01 * b0 + a11 * b1 + a21 * b2 + a31 * b3;
+          out[i + 2] = a02 * b0 + a12 * b1 + a22 * b2 + a32 * b3;
+          out[i + 3] = a03 * b0 + a13 * b1 + a23 * b2 + a33 * b3;
+        }
+        return out;
+      },
+      fromTRS(out, tx, ty, tz, sx, sy, sz) {
+        out.fill(0);
+        out[0] = sx;
+        out[5] = sy;
+        out[10] = sz;
+        out[12] = tx;
+        out[13] = ty;
+        out[14] = tz;
+        out[15] = 1;
+        return out;
+      },
+      fromSegment(out, p0, p1, radius) {
+        const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const ux = dx / len, uy = dy / len, uz = dz / len;
+        // Pick non-parallel helper axis
+        let ax = 0, ay = 1, az = 0;
+        if (Math.abs(uy) > 0.9) { ax = 1; ay = 0; az = 0; }
+        // tangent X = normalize(cross(helper, u))
+        let xx = ay * uz - az * uy;
+        let xy = az * ux - ax * uz;
+        let xz = ax * uy - ay * ux;
+        const xl = Math.hypot(xx, xy, xz) || 1;
+        xx /= xl; xy /= xl; xz /= xl;
+        // tangent Z = cross(u, X)
+        const zx = uy * xz - uz * xy;
+        const zy = uz * xx - ux * xz;
+        const zz = ux * xy - uy * xx;
+
+        out[0] = xx * radius; out[1] = xy * radius; out[2] = xz * radius; out[3] = 0;
+        out[4] = dx;          out[5] = dy;          out[6] = dz;          out[7] = 0;
+        out[8] = zx * radius; out[9] = zy * radius; out[10] = zz * radius; out[11] = 0;
+        out[12] = (p0[0] + p1[0]) * 0.5;
+        out[13] = (p0[1] + p1[1]) * 0.5;
+        out[14] = (p0[2] + p1[2]) * 0.5;
+        out[15] = 1;
+        return out;
+      },
+      invert(out, a) {
+        const a00 = a[0], a01 = a[1], a02 = a[2], a03 = a[3];
+        const a10 = a[4], a11 = a[5], a12 = a[6], a13 = a[7];
+        const a20 = a[8], a21 = a[9], a22 = a[10], a23 = a[11];
+        const a30 = a[12], a31 = a[13], a32 = a[14], a33 = a[15];
+        const b00 = a00 * a11 - a01 * a10;
+        const b01 = a00 * a12 - a02 * a10;
+        const b02 = a00 * a13 - a03 * a10;
+        const b03 = a01 * a12 - a02 * a11;
+        const b04 = a01 * a13 - a03 * a11;
+        const b05 = a02 * a13 - a03 * a12;
+        const b06 = a20 * a31 - a21 * a30;
+        const b07 = a20 * a32 - a22 * a30;
+        const b08 = a20 * a33 - a23 * a30;
+        const b09 = a21 * a32 - a22 * a31;
+        const b10 = a21 * a33 - a23 * a31;
+        const b11 = a22 * a33 - a23 * a32;
+        let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+        if (!det) return null;
+        det = 1.0 / det;
+        out[0]  = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+        out[1]  = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+        out[2]  = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+        out[3]  = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+        out[4]  = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+        out[5]  = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+        out[6]  = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+        out[7]  = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+        out[8]  = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+        out[9]  = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+        out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+        out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+        out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+        out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+        out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+        out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+        return out;
+      },
+      normalFromMat4(out3, m) {
+        const a00 = m[0], a01 = m[1], a02 = m[2];
+        const a10 = m[4], a11 = m[5], a12 = m[6];
+        const a20 = m[8], a21 = m[9], a22 = m[10];
+        const b01 = a22 * a11 - a12 * a21;
+        const b11 = -a22 * a10 + a12 * a20;
+        const b21 = a21 * a10 - a11 * a20;
+        let det = a00 * b01 + a01 * b11 + a02 * b21;
+        if (!det) {
+          out3[0] = out3[4] = out3[8] = 1;
+          out3[1] = out3[2] = out3[3] = out3[5] = out3[6] = out3[7] = 0;
+          return out3;
+        }
+        det = 1.0 / det;
+        out3[0] = b01 * det;
+        out3[1] = (-a22 * a01 + a02 * a21) * det;
+        out3[2] = (a12 * a01 - a02 * a11) * det;
+        out3[3] = b11 * det;
+        out3[4] = (a22 * a00 - a02 * a20) * det;
+        out3[5] = (-a12 * a00 + a02 * a10) * det;
+        out3[6] = b21 * det;
+        out3[7] = (-a21 * a00 + a01 * a20) * det;
+        out3[8] = (a11 * a00 - a01 * a10) * det;
+        return out3;
+      },
+      projectPoint(vp, x, y, z) {
+        const cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12];
+        const cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13];
+        const cw = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+        return { ndcX: cx / cw, ndcY: cy / cw, w: cw };
+      },
+    };
+
+    // =========================================================================
+    // 6. WebGL1 Engine & Procedural Wood Shaders
+    // =========================================================================
+    const canvas = document.getElementById("gl-canvas");
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+    if (!gl) {
+      document.getElementById("webgl-error").classList.remove("hidden");
+      canvas.classList.add("hidden");
+      return;
+    }
+
+    const VERT_SRC = `
+      attribute vec3 aPos;
+      attribute vec3 aNormal;
+      attribute vec3 aLocalPos;
+
+      uniform mat4 uVP;
+      uniform mat4 uModel;
+      uniform mat3 uNormalMat;
+
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying vec3 vLocalPos;
+
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vNormal = normalize(uNormalMat * aNormal);
+        vLocalPos = aLocalPos;
+        gl_Position = uVP * wp;
+      }
+    `;
+
+    const FRAG_SRC = `
+      precision highp float;
+
+      varying vec3 vWorldPos;
+      varying vec3 vNormal;
+      varying vec3 vLocalPos;
+
+      uniform vec3 uCamPos;
+      uniform int uMatType;
+      uniform vec4 uColorAlpha;
+      uniform vec4 uSeed;
+      uniform float uTime;
+      uniform float uLightTheme;
+      uniform float uWinGlow;
+      uniform float uDimFactor;
+      uniform float uHoverBoost;
+
+      float hash3(vec3 p) {
+        p = fract(p * vec3(443.8975, 397.2973, 491.1871));
+        p += dot(p.zxy, p.yxz + 19.19);
+        return fract(p.x * p.y * p.z);
+      }
+
+      float vnoise(vec3 p) {
+        vec3 i = floor(p);
+        vec3 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float n000 = hash3(i + vec3(0.0, 0.0, 0.0));
+        float n100 = hash3(i + vec3(1.0, 0.0, 0.0));
+        float n010 = hash3(i + vec3(0.0, 1.0, 0.0));
+        float n110 = hash3(i + vec3(1.0, 1.0, 0.0));
+        float n001 = hash3(i + vec3(0.0, 0.0, 1.0));
+        float n101 = hash3(i + vec3(1.0, 0.0, 1.0));
+        float n011 = hash3(i + vec3(0.0, 1.0, 1.0));
+        float n111 = hash3(i + vec3(1.0, 1.0, 1.0));
+        return mix(
+          mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+          mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+          f.z
+        );
+      }
+
+      float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.55;
+        for (int i = 0; i < 3; i++) {
+          v += a * vnoise(p);
+          p *= 2.07;
+          a *= 0.48;
+        }
+        return v;
+      }
+
+      vec3 rotateY(vec3 p, float a) {
+        float c = cos(a), s = sin(a);
+        return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+      }
+
+      vec3 rotateX(vec3 p, float a) {
+        float c = cos(a), s = sin(a);
+        return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z);
+      }
+
+      float woodRings(vec3 p, float freq, float twist) {
+        float n = fbm(p * 1.85);
+        float fine = vnoise(vec3(p.x * 22.0, p.y * 5.0, p.z * 22.0));
+        float r = length(p.yz * vec2(1.0, 1.08)) + n * twist;
+        float ring = 0.5 + 0.5 * sin(r * freq + n * 4.5);
+        ring = smoothstep(0.08, 0.92, ring);
+        return mix(ring, fine, 0.2);
+      }
+
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(uCamPos - vWorldPos);
+
+        // Ground contact shadow (rounded square SDF fading softly)
+        if (uMatType == 6) {
+          vec2 p = vLocalPos.xz;
+          vec2 d = abs(p) - vec2(0.45);
+          float dist = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+          float inner = 1.0 - smoothstep(-0.02, 0.44, dist);
+          float edge = 1.0 - smoothstep(-0.08, 0.16, dist);
+          float baseAlpha = mix(0.56, 0.34, uLightTheme);
+          float a = (inner * 0.65 + edge * 0.35) * baseAlpha;
+          gl_FragColor = vec4(0.06, 0.04, 0.02, a * uColorAlpha.a);
+          return;
+        }
+
+        // Solid emissive / highlight rings / golden win beam
+        if (uMatType == 5) {
+          float pulse = 1.0;
+          if (uWinGlow > 0.0) {
+            pulse = 0.85 + 0.25 * sin(uTime * 4.8);
+          }
+          vec3 col = uColorAlpha.rgb * pulse;
+          if (uMatType == 5 && abs(N.y) < 0.95 && uWinGlow > 0.0) {
+            float fres = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+            col += vec3(0.45, 0.32, 0.08) * fres;
+          }
+          gl_FragColor = vec4(col, uColorAlpha.a);
+          return;
+        }
+
+        // Ghost preview bead
+        if (uMatType == 4) {
+          float ndv = max(dot(N, V), 0.0);
+          float fres = pow(1.0 - ndv, 2.2);
+          float Ldot = max(dot(N, normalize(vec3(0.55, 0.85, 0.45))), 0.0);
+          float pulse = 0.86 + 0.14 * sin(uTime * 5.2);
+          vec3 baseCol = uColorAlpha.rgb * (0.55 + 0.55 * Ldot);
+          vec3 rimCol = mix(uColorAlpha.rgb, vec3(1.0, 0.92, 0.72), 0.55);
+          vec3 col = baseCol + rimCol * fres * 0.95;
+          float alpha = clamp((0.28 + fres * 0.52) * pulse * uColorAlpha.a, 0.0, 0.86);
+          gl_FragColor = vec4(col, alpha);
+          return;
+        }
+
+        vec3 albedo = vec3(0.7);
+        float roughness = 0.38;
+        float specPower = 36.0;
+        float specStrength = 0.32;
+        float ao = 1.0;
+        float wrap = 0.18;
+
+        if (uMatType == 0) {
+          // Base wood: warm honey oak/teak with long plank grain
+          vec3 p = vLocalPos;
+          float g = woodRings(vec3(p.x * 0.25, p.y * 1.9, p.z * 0.95) + vec3(1.4, 0.6, 0.2), 18.0, 0.42);
+          float pores = vnoise(vec3(p.x * 6.0, p.y * 28.0, p.z * 32.0));
+          vec3 colA = vec3(0.78, 0.56, 0.31);
+          vec3 colB = vec3(0.56, 0.34, 0.16);
+          albedo = mix(colB, colA, g);
+          albedo *= 0.92 + 0.14 * pores;
+          // Subtle darker vertical rim edges like chamfered lacquered wood
+          if (N.y < 0.3) albedo *= 0.88;
+          else if (N.y < 0.9) albedo *= 1.05; // chamfer catches warm rim light
+          // Gentle AO under bead cluster center
+          float distC = length(vWorldPos.xz);
+          ao = mix(0.84, 1.0, smoothstep(1.2, 3.0, distC));
+          specPower = 42.0;
+          specStrength = 0.28;
+        } else if (uMatType == 1) {
+          // Pale birch vertical dowel pegs
+          vec3 p = vLocalPos;
+          float fiber = vnoise(vec3(p.x * 38.0 + uSeed.x * 9.0, p.y * 3.5, p.z * 38.0 + uSeed.y * 9.0));
+          float ring = 0.5 + 0.5 * sin(length(p.xz) * 52.0 + fiber * 2.4);
+          vec3 c1 = vec3(0.89, 0.78, 0.58);
+          vec3 c2 = vec3(0.73, 0.59, 0.39);
+          albedo = mix(c2, c1, fiber * 0.65 + ring * 0.35);
+          // Slight socket darkening at peg base
+          ao = mix(0.72, 1.0, smoothstep(0.0, 0.22, p.y));
+          specPower = 24.0;
+          specStrength = 0.16;
+        } else if (uMatType == 2 || uMatType == 3) {
+          // Hand-turned spherical wooden beads (Light Maple / Dark Walnut)
+          vec3 lp = rotateX(rotateY(vLocalPos, uSeed.z), uSeed.w * 0.45);
+          lp += uSeed.xyz * 0.35;
+          float grain = woodRings(lp, 16.5, 0.52);
+          float streak = vnoise(vec3(lp.x * 4.5, lp.y * 26.0, lp.z * 4.5));
+          float speck = vnoise(lp * 34.0);
+
+          if (uMatType == 2) {
+            // Creamy warm maple wood matching the photo
+            vec3 lightC = vec3(0.95, 0.84, 0.63);
+            vec3 midC   = vec3(0.79, 0.62, 0.37);
+            albedo = mix(midC, lightC, grain * 0.72 + streak * 0.28);
+            albedo *= 0.94 + 0.1 * speck;
+            specPower = 54.0;
+            specStrength = 0.38;
+            wrap = 0.24;
+          } else {
+            // Rich walnut/mahogany wood with warm midtones so spheres read clearly in both themes
+            vec3 lightC = vec3(0.45, 0.25, 0.14);
+            vec3 darkC  = vec3(0.20, 0.095, 0.048);
+            albedo = mix(darkC, lightC, grain * 0.68 + streak * 0.32);
+            albedo *= 0.90 + 0.16 * speck;
+            // Slightly brighter sheen & wrap light so dark beads never turn flat black
+            specPower = 62.0;
+            specStrength = 0.48;
+            wrap = 0.32;
+          }
+
+          // Subtle drilled bore ring at top & bottom poles around peg
+          float poleR = length(vLocalPos.xz);
+          if (abs(vLocalPos.y) > 0.28) {
+            float holeAO = smoothstep(0.09, 0.18, poleR);
+            albedo *= mix(0.45, 1.0, holeAO);
+          }
+
+          // Soft vertical ambient occlusion inside the 4x4x4 stack
+          float centerDist = length(vWorldPos.xz);
+          float heightAO = smoothstep(0.0, 2.8, vWorldPos.y);
+          float radialAO = smoothstep(0.0, 2.5, centerDist);
+          ao = 0.68 + 0.32 * max(heightAO, radialAO);
+          // Slight seam shading at bead poles where beads meet
+          ao *= 1.0 - 0.16 * smoothstep(0.62, 0.95, abs(N.y));
+        }
+
+        // 3-point studio lighting tailored to both light & dark themes
+        vec3 keyDir = normalize(vec3(0.58, 0.86, 0.50));
+        vec3 fillDir = normalize(vec3(-0.78, 0.38, -0.45));
+        vec3 rimDir = normalize(vec3(-0.22, 0.45, -0.86));
+
+        float keyDiff = max((dot(N, keyDir) + wrap) / (1.0 + wrap), 0.0);
+        float fillDiff = max((dot(N, fillDir) + wrap * 0.8) / (1.0 + wrap * 0.8), 0.0);
+        float bounceDiff = max(-N.y * 0.5 + 0.5, 0.0);
+
+        vec3 ambientCol = mix(vec3(0.28, 0.26, 0.24), vec3(0.32, 0.30, 0.28), uLightTheme);
+        vec3 keyCol = vec3(1.00, 0.95, 0.86) * mix(0.95, 0.92, uLightTheme);
+        vec3 fillCol = vec3(0.76, 0.84, 0.98) * mix(0.44, 0.40, uLightTheme);
+        vec3 bounceCol = vec3(0.62, 0.45, 0.28) * 0.22;
+
+        vec3 H1 = normalize(keyDir + V);
+        float spec1 = pow(max(dot(N, H1), 0.0), specPower) * specStrength;
+
+        vec3 H2 = normalize(rimDir + V);
+        float spec2 = pow(max(dot(N, H2), 0.0), 22.0) * specStrength * 0.38;
+
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+        vec3 rimGlow = vec3(0.92, 0.84, 0.72) * fresnel * (uMatType == 3 ? 0.26 : 0.14);
+
+        vec3 color = albedo * ao * (ambientCol + keyCol * keyDiff + fillCol * fillDiff + bounceCol * bounceDiff)
+                   + vec3(1.0, 0.97, 0.90) * (spec1 + spec2)
+                   + rimGlow;
+
+        // Subtle lift on hovered peg / last move highlight
+        if (uHoverBoost > 0.0) {
+          color += vec3(0.18, 0.14, 0.06) * uHoverBoost;
+        }
+
+        // Golden pulsing halo on the 4 winning beads
+        if (uWinGlow > 0.0) {
+          float pulse = 0.7 + 0.3 * sin(uTime * 5.0);
+          float wFres = pow(1.0 - max(dot(N, V), 0.0), 1.8);
+          color = mix(color, color + vec3(1.0, 0.82, 0.30) * (0.28 + wFres * 0.95), uWinGlow * pulse);
+        }
+
+        // Gentle desaturation / dimming of non-winning beads after game win
+        if (uDimFactor < 0.999) {
+          float lum = dot(color, vec3(0.299, 0.587, 0.114));
+          color = mix(vec3(lum), color, 0.55 + 0.45 * uDimFactor) * mix(0.56, 1.0, uDimFactor);
+        }
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.error("Shader compile error:", gl.getShaderInfoLog(sh));
+        return null;
+      }
+      return sh;
+    }
+
+    const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error("Program link error:", gl.getProgramInfoLog(prog));
+    }
+    gl.useProgram(prog);
+
+    const loc = {
+      aPos: gl.getAttribLocation(prog, "aPos"),
+      aNormal: gl.getAttribLocation(prog, "aNormal"),
+      aLocalPos: gl.getAttribLocation(prog, "aLocalPos"),
+      uVP: gl.getUniformLocation(prog, "uVP"),
+      uModel: gl.getUniformLocation(prog, "uModel"),
+      uNormalMat: gl.getUniformLocation(prog, "uNormalMat"),
+      uCamPos: gl.getUniformLocation(prog, "uCamPos"),
+      uMatType: gl.getUniformLocation(prog, "uMatType"),
+      uColorAlpha: gl.getUniformLocation(prog, "uColorAlpha"),
+      uSeed: gl.getUniformLocation(prog, "uSeed"),
+      uTime: gl.getUniformLocation(prog, "uTime"),
+      uLightTheme: gl.getUniformLocation(prog, "uLightTheme"),
+      uWinGlow: gl.getUniformLocation(prog, "uWinGlow"),
+      uDimFactor: gl.getUniformLocation(prog, "uDimFactor"),
+      uHoverBoost: gl.getUniformLocation(prog, "uHoverBoost"),
+    };
+
+    // =========================================================================
+    // 7. Procedural Mesh Generators (Strict Outward CCW Winding)
+    // =========================================================================
+    function createMesh(positions, normals, localPositions, indices) {
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
+
+      const localBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, localBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(localPositions), gl.STATIC_DRAW);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+      return { posBuf, normBuf, localBuf, idxBuf, count: indices.length };
+    }
+
+    function bindAndDraw(mesh) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+      gl.enableVertexAttribArray(loc.aPos);
+      gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+      gl.enableVertexAttribArray(loc.aNormal);
+      gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.localBuf);
+      gl.enableVertexAttribArray(loc.aLocalPos);
+      gl.vertexAttribPointer(loc.aLocalPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // Helper: add a flat quad with verified outward CCW winding
+    function pushOrientedQuad(pos, norm, lpos, idx, a, b, c, d, expectedNormal) {
+      const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+      const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+      let nx = aby * acz - abz * acy;
+      let ny = abz * acx - abx * acz;
+      let nz = abx * acy - aby * acx;
+      const nlen = Math.hypot(nx, ny, nz) || 1;
+      nx /= nlen; ny /= nlen; nz /= nlen;
+
+      const dot = nx * expectedNormal[0] + ny * expectedNormal[1] + nz * expectedNormal[2];
+      const verts = dot >= 0 ? [a, b, c, d] : [a, d, c, b];
+      if (dot < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+      const base = pos.length / 3;
+      for (const v of verts) {
+        pos.push(v[0], v[1], v[2]);
+        norm.push(nx, ny, nz);
+        lpos.push(v[0], v[1], v[2]);
+      }
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+
+    function createBeveledBaseMesh(outerHalf, height, bevelInset, bevelDrop) {
+      const pos = [], norm = [], lpos = [], idx = [];
+      const t = outerHalf - bevelInset;
+      const o = outerHalf;
+      const y0 = 0;
+      const y1 = -bevelDrop;
+      const y2 = -height;
+
+      // Corners ordered around +Y: 0=(-,-), 1=(-,+), 2=(+,+), 3=(+,-)
+      const T = [[-t, y0, -t], [-t, y0, t], [t, y0, t], [t, y0, -t]];
+      const M = [[-o, y1, -o], [-o, y1, o], [o, y1, o], [o, y1, -o]];
+      const B = [[-o, y2, -o], [-o, y2, o], [o, y2, o], [o, y2, -o]];
+
+      // Top face
+      pushOrientedQuad(pos, norm, lpos, idx, T[0], T[1], T[2], T[3], [0, 1, 0]);
+      // Bottom face
+      pushOrientedQuad(pos, norm, lpos, idx, B[3], B[2], B[1], B[0], [0, -1, 0]);
+
+      // 4 Chamfered bevel faces & 4 vertical side faces
+      const sideDirs = [
+        [-1, 0, 0], // left (0 -> 1)
+        [0, 0, 1],  // front (1 -> 2)
+        [1, 0, 0],  // right (2 -> 3)
+        [0, 0, -1], // back (3 -> 0)
+      ];
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        const sd = sideDirs[i];
+        pushOrientedQuad(pos, norm, lpos, idx, T[i], M[i], M[j], T[j], [sd[0], 1, sd[2]]);
+        pushOrientedQuad(pos, norm, lpos, idx, M[i], B[i], B[j], M[j], sd);
+      }
+
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    function createRoundedPegMesh(radius, segU, capRings) {
+      // Unit-height cylinder (y in [0, 1]) with gently domed top cap (y up to 1.0 + radius * 0.14)
+      // Built in normalized local space; scaled dynamically per spread factor
+      const pos = [], norm = [], lpos = [], idx = [];
+      const baseHeight = 3.35; // reference height for natural dome proportions
+      const domeH = radius * 0.72 / baseHeight;
+
+      // Profile rings from bottom y=0 to top tip
+      const rings = [];
+      rings.push({ r: radius, y: 0, ny: 0, nr: 1 });
+      rings.push({ r: radius, y: 1.0 - domeH, ny: 0, nr: 1 });
+      for (let i = 0; i <= capRings; i++) {
+        const a = (i / capRings) * (Math.PI * 0.5);
+        const r = Math.cos(a) * radius;
+        const y = (1.0 - domeH) + Math.sin(a) * domeH;
+        rings.push({ r, y, nr: Math.cos(a), ny: Math.sin(a) });
+      }
+
+      for (let ri = 0; ri < rings.length; ri++) {
+        const ring = rings[ri];
+        for (let u = 0; u <= segU; u++) {
+          const theta = (u / segU) * Math.PI * 2;
+          const cx = Math.cos(theta), sz = Math.sin(theta);
+          pos.push(cx * ring.r, ring.y, sz * ring.r);
+          norm.push(cx * ring.nr, ring.ny, sz * ring.nr);
+          lpos.push(cx * ring.r, ring.y * baseHeight, sz * ring.r);
+        }
+      }
+      const stride = segU + 1;
+      for (let ri = 0; ri < rings.length - 1; ri++) {
+        for (let u = 0; u < segU; u++) {
+          const a = ri * stride + u;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          // Outward winding when theta increases (+X -> +Z, so cross((+Y) x tangent) = outward)
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    function createBeadMesh(radius, segU, segV) {
+      // Slightly oblate wooden sphere with subtle polar flattening where beads nest on pegs
+      const pos = [], norm = [], lpos = [], idx = [];
+      const sy = 0.895;
+
+      function samplePoint(theta, phi) {
+        const cp = Math.cos(phi), sp = Math.sin(phi);
+        const ct = Math.cos(theta), st = Math.sin(theta);
+        const flat = 1.0 - 0.062 * Math.pow(Math.abs(sp), 6.0);
+        return [
+          radius * cp * ct,
+          radius * sy * sp * flat,
+          radius * cp * st,
+        ];
+      }
+
+      for (let v = 0; v <= segV; v++) {
+        const phi = -Math.PI * 0.5 + (v / segV) * Math.PI;
+        for (let u = 0; u <= segU; u++) {
+          const theta = (u / segU) * Math.PI * 2;
+          const p = samplePoint(theta, phi);
+
+          // Exact analytic-style surface normal via small finite difference
+          const eps = 0.002;
+          const pt = samplePoint(theta + eps, phi);
+          const pp = samplePoint(theta, Math.min(Math.PI * 0.5, phi + eps));
+          const pm = samplePoint(theta, Math.max(-Math.PI * 0.5, phi - eps));
+          let tx = pt[0] - p[0], ty = pt[1] - p[1], tz = pt[2] - p[2];
+          let bx = pp[0] - pm[0], by = pp[1] - pm[1], bz = pp[2] - pm[2];
+          let nx, ny, nz;
+          if (Math.abs(Math.cos(phi)) < 0.001) {
+            nx = 0; ny = phi > 0 ? 1 : -1; nz = 0;
+          } else {
+            // tangent (increasing theta: +X -> +Z) cross bitangent (increasing phi: -Y -> +Y)
+            // Wait: at theta=0, dTheta=(0,0,1), dPhi=(0,1,0); (0,0,1) x (0,1,0) = (-1,0,0) -> inward!
+            // So cross(dPhi, dTheta) points strictly OUTWARD (+1,0,0).
+            nx = by * tz - bz * ty;
+            ny = bz * tx - bx * tz;
+            nz = bx * ty - by * tx;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+          }
+
+          pos.push(p[0], p[1], p[2]);
+          norm.push(nx, ny, nz);
+          lpos.push(p[0], p[1], p[2]);
+        }
+      }
+
+      const stride = segU + 1;
+      for (let v = 0; v < segV; v++) {
+        for (let u = 0; u < segU; u++) {
+          const a = v * stride + u;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    function createCylinderMesh(radius, segs) {
+      // Unit height along Y from -0.5 to +0.5
+      const pos = [], norm = [], lpos = [], idx = [];
+      for (let s = 0; s <= segs; s++) {
+        const theta = (s / segs) * Math.PI * 2;
+        const cx = Math.cos(theta), sz = Math.sin(theta);
+        pos.push(cx * radius, -0.5, sz * radius);
+        norm.push(cx, 0, sz);
+        lpos.push(cx * radius, -0.5, sz * radius);
+
+        pos.push(cx * radius, 0.5, sz * radius);
+        norm.push(cx, 0, sz);
+        lpos.push(cx * radius, 0.5, sz * radius);
+      }
+      for (let s = 0; s < segs; s++) {
+        const a = s * 2, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, b, c, c, b, d);
+      }
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    function createRingMesh(innerR, outerR, segs) {
+      const pos = [], norm = [], lpos = [], idx = [];
+      for (let s = 0; s <= segs; s++) {
+        const theta = (s / segs) * Math.PI * 2;
+        const cx = Math.cos(theta), sz = Math.sin(theta);
+        pos.push(cx * innerR, 0, sz * innerR);
+        norm.push(0, 1, 0);
+        lpos.push(cx * innerR, 0, sz * innerR);
+
+        pos.push(cx * outerR, 0, sz * outerR);
+        norm.push(0, 1, 0);
+        lpos.push(cx * outerR, 0, sz * outerR);
+      }
+      for (let s = 0; s < segs; s++) {
+        const a = s * 2, b = a + 1, c = a + 2, d = a + 3;
+        idx.push(a, c, b, b, c, d);
+      }
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    function createQuadMesh(halfSize) {
+      const pos = [
+        -halfSize, 0, -halfSize,
+        -halfSize, 0,  halfSize,
+         halfSize, 0,  halfSize,
+         halfSize, 0, -halfSize,
+      ];
+      const norm = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+      const lpos = [...pos];
+      const idx = [0, 1, 2, 0, 2, 3];
+      return createMesh(pos, norm, lpos, idx);
+    }
+
+    // Build all scene meshes once
+    const meshes = {
+      base: createBeveledBaseMesh(2.54, 0.62, 0.25, 0.23),
+      peg: createRoundedPegMesh(0.102, 20, 6),
+      bead: createBeadMesh(0.455, 32, 22),
+      beam: createCylinderMesh(1.0, 18),
+      socket: createRingMesh(0.095, 0.175, 24),
+      hoverRing: createRingMesh(0.32, 0.44, 32),
+      shadow: createQuadMesh(1.0),
+    };
+
+    // =========================================================================
+    // 8. Board Layout Geometry (Dynamic with Spread View)
+    // =========================================================================
+    function getBoardLayout(spread) {
+      const gridStep = 1.05 + spread * 0.54;    // 1.05 -> 1.59
+      const yStep = 0.785 + spread * 0.405;     // 0.785 -> 1.19
+      const yBase = 0.386 + spread * 0.18;      // center of bottom bead
+      const topBeadTop = yBase + 3 * yStep + 0.384;
+      const pegHeight = topBeadTop + 0.25 + spread * 0.08;
+      const baseHalfTop = 1.5 * gridStep + 0.68;
+      const baseScaleXZ = baseHalfTop / 2.29;   // matches meshes.base topHalf (2.54 - 0.25)
+      return { gridStep, yStep, yBase, pegHeight, baseScaleXZ };
+    }
+
+    function getPegXZ(x, z, layout) {
+      return [
+        (x - 1.5) * layout.gridStep,
+        (z - 1.5) * layout.gridStep,
+      ];
+    }
+
+    function getBeadWorldPos(x, z, y, layout) {
+      const [px, pz] = getPegXZ(x, z, layout);
+      return [px, layout.yBase + y * layout.yStep, pz];
+    }
+
+    // =========================================================================
+    // 9. Camera Controls (Orbit, Pan, Zoom, Spread, Raycasting)
+    // =========================================================================
+    const DEFAULT_CAM = {
+      yaw: 0.68,
+      pitch: 0.56,
+      dist: 12.5,
+      pan: [0, 1.28, 0],
+    };
+
+    const cam = {
+      yaw: DEFAULT_CAM.yaw,
+      pitch: DEFAULT_CAM.pitch,
+      dist: DEFAULT_CAM.dist,
+      pan: [...DEFAULT_CAM.pan],
+      targetYaw: DEFAULT_CAM.yaw,
+      targetPitch: DEFAULT_CAM.pitch,
+      targetDist: DEFAULT_CAM.dist,
+      targetPan: [...DEFAULT_CAM.pan],
+      spread: 0,
+      targetSpread: 0,
+      dragMode: "rotate", // "rotate" | "pan"
+    };
+
+    const projMat = Mat4.create();
+    const viewMat = Mat4.create();
+    const vpMat = Mat4.create();
+    const invVpMat = Mat4.create();
+    const modelMat = Mat4.create();
+    const normMat = new Float32Array(9);
+    const camPos = [0, 0, 0];
+
+    const darkMq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+    let isLightTheme = darkMq ? !darkMq.matches : true;
+    function updateThemeFlag() {
+      isLightTheme = darkMq ? !darkMq.matches : true;
+    }
+    if (darkMq) {
+      if (darkMq.addEventListener) darkMq.addEventListener("change", updateThemeFlag);
+      else if (darkMq.addListener) darkMq.addListener(updateThemeFlag);
+    }
+
+    function clampCamTargets() {
+      cam.targetPitch = Math.max(-0.28, Math.min(1.50, cam.targetPitch));
+      cam.targetDist = Math.max(5.2, Math.min(22.0, cam.targetDist));
+      cam.targetPan[0] = Math.max(-4.5, Math.min(4.5, cam.targetPan[0]));
+      cam.targetPan[1] = Math.max(-1.2, Math.min(4.8, cam.targetPan[1]));
+      cam.targetPan[2] = Math.max(-4.5, Math.min(4.5, cam.targetPan[2]));
+    }
+
+    function panCameraScreenDelta(dx, dy) {
+      const rect = canvas.getBoundingClientRect();
+      const h = Math.max(rect.height, 1);
+      // Scale pan velocity to distance and vertical FOV (~42 deg)
+      const worldPerPx = (2 * cam.dist * Math.tan((42 * Math.PI) / 360)) / h;
+      const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
+      const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
+      // Camera right vector
+      const rx = cosY, ry = 0, rz = -sinY;
+      // Camera up vector
+      const ux = -sinP * sinY, uy = cosP, uz = -sinP * cosY;
+
+      cam.targetPan[0] -= (rx * dx - ux * dy) * worldPerPx;
+      cam.targetPan[1] -= (ry * dx - uy * dy) * worldPerPx;
+      cam.targetPan[2] -= (rz * dx - uz * dy) * worldPerPx;
+      clampCamTargets();
+    }
+
+    function updateCameraMatrices() {
+      const aspect = canvas.width / Math.max(canvas.height, 1);
+      Mat4.perspective(projMat, (42 * Math.PI) / 180, aspect, 0.25, 80);
+
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      camPos[0] = cam.pan[0] + cam.dist * cp * sy;
+      camPos[1] = cam.pan[1] + cam.dist * sp;
+      camPos[2] = cam.pan[2] + cam.dist * cp * cy;
+
+      Mat4.lookAt(viewMat, camPos, cam.pan, [0, 1, 0]);
+      Mat4.multiply(vpMat, projMat, viewMat);
+      Mat4.invert(invVpMat, vpMat);
+    }
+
+    function screenToRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+
+      function unproject(z) {
+        const x = invVpMat[0] * ndcX + invVpMat[4] * ndcY + invVpMat[8] * z + invVpMat[12];
+        const y = invVpMat[1] * ndcX + invVpMat[5] * ndcY + invVpMat[9] * z + invVpMat[13];
+        const pz = invVpMat[2] * ndcX + invVpMat[6] * ndcY + invVpMat[10] * z + invVpMat[14];
+        const w = invVpMat[3] * ndcX + invVpMat[7] * ndcY + invVpMat[11] * z + invVpMat[15];
+        return [x / w, y / w, pz / w];
+      }
+
+      const nearPt = unproject(-1);
+      const farPt = unproject(1);
+      const dx = farPt[0] - nearPt[0];
+      const dy = farPt[1] - nearPt[1];
+      const dz = farPt[2] - nearPt[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      return {
+        ox: nearPt[0], oy: nearPt[1], oz: nearPt[2],
+        dx: dx / len, dy: dy / len, dz: dz / len,
+      };
+    }
+
+    function pickPeg(clientX, clientY) {
+      const ray = screenToRay(clientX, clientY);
+      const layout = getBoardLayout(cam.spread);
+      const hitR = 0.46 * (1 + 0.08 * cam.spread);
+      const yMin = 0;
+      const yMax = layout.pegHeight + 0.14;
+      let bestT = Infinity;
+      let hit = null;
+
+      for (let x = 0; x < SIZE; x++) {
+        for (let z = 0; z < SIZE; z++) {
+          const [px, pz] = getPegXZ(x, z, layout);
+          const ox = ray.ox - px;
+          const oz = ray.oz - pz;
+
+          // Cylinder wall intersection in XZ
+          const a = ray.dx * ray.dx + ray.dz * ray.dz;
+          if (a > 1e-6) {
+            const b = 2 * (ox * ray.dx + oz * ray.dz);
+            const c = ox * ox + oz * oz - hitR * hitR;
+            const disc = b * b - 4 * a * c;
+            if (disc >= 0) {
+              const sq = Math.sqrt(disc);
+              const t1 = (-b - sq) / (2 * a);
+              const t2 = (-b + sq) / (2 * a);
+              for (const t of [t1, t2]) {
+                if (t > 0 && t < bestT) {
+                  const hy = ray.oy + t * ray.dy;
+                  if (hy >= yMin && hy <= yMax) {
+                    bestT = t;
+                    hit = { x, z };
+                    break;
+                  }
+                }
+              }
+            }
+          }
+
+          // Top cap disk intersection
+          if (Math.abs(ray.dy) > 1e-6) {
+            const tCap = (yMax - ray.oy) / ray.dy;
+            if (tCap > 0 && tCap < bestT) {
+              const hx = ox + tCap * ray.dx;
+              const hz = oz + tCap * ray.dz;
+              if (hx * hx + hz * hz <= hitR * hitR) {
+                bestT = tCap;
+                hit = { x, z };
+              }
+            }
+          }
+        }
+      }
+      return hit;
+    }
+
+    // Pointer / Touch / Wheel handling
+    let hoveredPeg = null;
+    const pointers = new Map();
+    let dragInfo = null;
+    let lastPinchDist = 0;
+    let lastPinchMid = null;
+
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button });
+
+      if (pointers.size === 1) {
+        const isPanGesture = (e.button === 1 || e.button === 2 || e.shiftKey || cam.dragMode === "pan");
+        dragInfo = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          moved: 0,
+          button: e.button,
+          mode: isPanGesture ? "pan" : "rotate",
+          isMulti: false,
+        };
+        canvas.classList.add("is-dragging");
+      } else if (pointers.size === 2) {
+        if (dragInfo) dragInfo.isMulti = true;
+        const pts = [...pointers.values()];
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        lastPinchMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (pointers.has(e.pointerId)) {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: pointers.get(e.pointerId).button });
+      }
+
+      if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+        if (lastPinchDist > 1) {
+          const factor = lastPinchDist / Math.max(dist, 1);
+          cam.targetDist *= factor;
+          clampCamTargets();
+        }
+        if (lastPinchMid) {
+          panCameraScreenDelta(mid.x - lastPinchMid.x, mid.y - lastPinchMid.y);
+        }
+        lastPinchDist = dist;
+        lastPinchMid = mid;
+        return;
+      }
+
+      if (dragInfo && dragInfo.pointerId === e.pointerId) {
+        const dx = e.clientX - dragInfo.lastX;
+        const dy = e.clientY - dragInfo.lastY;
+        dragInfo.lastX = e.clientX;
+        dragInfo.lastY = e.clientY;
+        dragInfo.moved += Math.hypot(dx, dy);
+
+        if (dragInfo.mode === "pan") {
+          panCameraScreenDelta(dx, dy);
+        } else {
+          cam.targetYaw -= dx * 0.0075;
+          cam.targetPitch += dy * 0.0068;
+          clampCamTargets();
+        }
+        return;
+      }
+
+      // Hover picking when not dragging
+      if (pointers.size === 0) {
+        hoveredPeg = pickPeg(e.clientX, e.clientY);
+        updatePegHoverUI();
+      }
+    });
+
+    function endPointer(e) {
+      if (dragInfo && dragInfo.pointerId === e.pointerId) {
+        const wasClick = (!dragInfo.isMulti && dragInfo.moved < 6 && dragInfo.button === 0 && dragInfo.mode === "rotate");
+        const wasPanModeTap = (!dragInfo.isMulti && dragInfo.moved < 6 && dragInfo.button === 0 && cam.dragMode === "pan");
+        if (wasClick || wasPanModeTap) {
+          const hit = pickPeg(e.clientX, e.clientY);
+          if (hit) {
+            handlePlayerDrop(hit.x, hit.z);
+          }
+        }
+        dragInfo = null;
+        canvas.classList.remove("is-dragging");
+      }
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) {
+        lastPinchDist = 0;
+        lastPinchMid = null;
+      }
+    }
+
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+    canvas.addEventListener("pointerleave", () => {
+      if (pointers.size === 0) {
+        hoveredPeg = null;
+        updatePegHoverUI();
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const delta = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120);
+      cam.targetDist *= (1 + delta * 0.00125);
+      clampCamTargets();
+    }, { passive: false });
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+      const key = e.key.toLowerCase();
+      if (key === "arrowleft" || key === "a") {
+        if (e.shiftKey) panCameraScreenDelta(28, 0);
+        else cam.targetYaw -= 0.14;
+      } else if (key === "arrowright" || key === "d") {
+        if (e.shiftKey) panCameraScreenDelta(-28, 0);
+        else cam.targetYaw += 0.14;
+      } else if (key === "arrowup" || key === "w") {
+        if (e.shiftKey) panCameraScreenDelta(0, 28);
+        else cam.targetPitch += 0.12;
+      } else if (key === "arrowdown" || key === "s") {
+        if (e.shiftKey) panCameraScreenDelta(0, -28);
+        else cam.targetPitch -= 0.12;
+      } else if (key === "+" || key === "=") {
+        cam.targetDist -= 0.9;
+      } else if (key === "-" || key === "_") {
+        cam.targetDist += 0.9;
+      } else if (key === "r") {
+        resetCamera();
+      } else if (key === "e") {
+        toggleSpread();
+      } else if (key === "z" && !e.metaKey && !e.ctrlKey) {
+        undoMove();
+      } else {
+        return;
+      }
+      clampCamTargets();
+    });
+
+    // =========================================================================
+    // 10. Game Flow & UI Synchronization
+    // =========================================================================
+    const ui = {
+      statusSwatch: document.getElementById("status-swatch"),
+      statusText: document.getElementById("status-text"),
+      countLight: document.getElementById("count-light"),
+      countDark: document.getElementById("count-dark"),
+      countLightM: document.getElementById("count-light-m"),
+      countDarkM: document.getElementById("count-dark-m"),
+      btnModeAI: document.getElementById("btn-mode-ai"),
+      btnMode2P: document.getElementById("btn-mode-2p"),
+      btnModeAIM: document.getElementById("btn-mode-ai-m"),
+      btnMode2PM: document.getElementById("btn-mode-2p-m"),
+      selectDiff: document.getElementById("select-difficulty"),
+      selectDiffM: document.getElementById("select-difficulty-m"),
+      mobileDiffWrap: document.getElementById("mobile-diff-wrap"),
+      btnUndo: document.getElementById("btn-undo"),
+      btnNew: document.getElementById("btn-new"),
+      btnSound: document.getElementById("btn-sound"),
+      btnSoundM: document.getElementById("btn-sound-m"),
+      soundLabelM: document.getElementById("sound-label-m"),
+      iconSoundOn: document.getElementById("icon-sound-on"),
+      iconSoundOff: document.getElementById("icon-sound-off"),
+      btnOptions: document.getElementById("btn-options"),
+      optionsPopover: document.getElementById("options-popover"),
+      winBanner: document.getElementById("win-banner"),
+      winSwatch: document.getElementById("win-swatch"),
+      winTitle: document.getElementById("win-title"),
+      winSubtitle: document.getElementById("win-subtitle"),
+      btnPlayAgain: document.getElementById("btn-play-again"),
+      pegBadge: document.getElementById("peg-badge"),
+      pegBadgeDot: document.getElementById("peg-badge-dot"),
+      pegBadgeText: document.getElementById("peg-badge-text"),
+      btnDragRotate: document.getElementById("btn-drag-rotate"),
+      btnDragPan: document.getElementById("btn-drag-pan"),
+      btnZoomOut: document.getElementById("btn-zoom-out"),
+      btnZoomIn: document.getElementById("btn-zoom-in"),
+      btnSpread: document.getElementById("btn-spread"),
+      btnResetView: document.getElementById("btn-reset-view"),
+    };
+
+    function pegLabel(x, z) {
+      return COLS[x] + (z + 1);
+    }
+
+    function updatePegHoverUI() {
+      const canInteract = state.winner === EMPTY && !state.aiThinking;
+      if (!hoveredPeg || !canInteract) {
+        ui.pegBadge.style.opacity = "0";
+        canvas.classList.remove("is-hovering-peg");
+        return;
+      }
+      const h = state.heights[pegIdx(hoveredPeg.x, hoveredPeg.z)];
+      const label = pegLabel(hoveredPeg.x, hoveredPeg.z);
+      if (h >= SIZE) {
+        ui.pegBadgeText.textContent = `Peg ${label} · Full`;
+        ui.pegBadgeDot.style.background = "var(--error)";
+        canvas.classList.remove("is-hovering-peg");
+      } else {
+        ui.pegBadgeText.textContent = `Peg ${label} · Level ${h + 1}/4`;
+        ui.pegBadgeDot.style.background = state.turn === LIGHT ? "#d4a660" : "#7c4124";
+        canvas.classList.add("is-hovering-peg");
+      }
+      ui.pegBadge.style.opacity = "1";
+    }
+
+    function updateHUD() {
+      let usedLight = 0, usedDark = 0;
+      for (let i = 0; i < 64; i++) {
+        if (state.board[i] === LIGHT) usedLight++;
+        else if (state.board[i] === DARK) usedDark++;
+      }
+      const remL = String(32 - usedLight);
+      const remD = String(32 - usedDark);
+      ui.countLight.textContent = remL;
+      ui.countDark.textContent = remD;
+      ui.countLightM.textContent = remL;
+      ui.countDarkM.textContent = remD;
+
+      ui.statusSwatch.classList.remove("bead-light", "bead-dark", "thinking-pulse");
+      ui.statusSwatch.style.display = "inline-block";
+
+      if (state.winner === LIGHT) {
+        ui.statusSwatch.classList.add("bead-light");
+        ui.statusText.textContent = "Light Wood wins!";
+        ui.winSwatch.className = "bead-swatch bead-light";
+        ui.winTitle.textContent = "Light Wood Wins!";
+        ui.winSubtitle.textContent = "4 in a row — drag to inspect the winning line";
+        ui.winBanner.classList.remove("is-hidden");
+      } else if (state.winner === DARK) {
+        ui.statusSwatch.classList.add("bead-dark");
+        ui.statusText.textContent = state.mode === "ai" ? "AI (Dark Wood) wins!" : "Dark Wood wins!";
+        ui.winSwatch.className = "bead-swatch bead-dark";
+        ui.winTitle.textContent = state.mode === "ai" ? "Dark Wood (AI) Wins!" : "Dark Wood Wins!";
+        ui.winSubtitle.textContent = "4 in a row — drag to inspect the winning line";
+        ui.winBanner.classList.remove("is-hidden");
+      } else if (state.winner === -1) {
+        ui.statusSwatch.style.display = "none";
+        ui.statusText.textContent = "Draw — board full";
+        ui.winSwatch.style.display = "none";
+        ui.winTitle.textContent = "It's a Draw!";
+        ui.winSubtitle.textContent = "All 64 wooden beads placed";
+        ui.winBanner.classList.remove("is-hidden");
+      } else {
+        ui.winSwatch.style.display = "inline-block";
+        ui.winBanner.classList.add("is-hidden");
+        if (state.aiThinking) {
+          ui.statusSwatch.classList.add("bead-dark", "thinking-pulse");
+          ui.statusText.textContent = "Dark Wood thinking…";
+        } else if (state.turn === LIGHT) {
+          ui.statusSwatch.classList.add("bead-light");
+          ui.statusText.textContent = "Light Wood's turn";
+        } else {
+          ui.statusSwatch.classList.add("bead-dark");
+          ui.statusText.textContent = "Dark Wood's turn";
+        }
+      }
+
+      ui.btnUndo.disabled = state.history.length === 0 || state.aiThinking;
+      ui.selectDiff.style.display = state.mode === "ai" ? "" : "none";
+      ui.mobileDiffWrap.style.display = state.mode === "ai" ? "" : "none";
+      ui.btnModeAI.classList.toggle("is-active", state.mode === "ai");
+      ui.btnMode2P.classList.toggle("is-active", state.mode === "2p");
+      ui.btnModeAIM.classList.toggle("is-active", state.mode === "ai");
+      ui.btnMode2PM.classList.toggle("is-active", state.mode === "2p");
+      ui.selectDiff.value = state.difficulty;
+      ui.selectDiffM.value = state.difficulty;
+
+      ui.btnDragRotate.classList.toggle("is-active", cam.dragMode === "rotate");
+      ui.btnDragPan.classList.toggle("is-active", cam.dragMode === "pan");
+      canvas.classList.toggle("mode-pan", cam.dragMode === "pan");
+
+      ui.btnSpread.classList.toggle("is-active", cam.targetSpread > 0.5);
+
+      ui.iconSoundOn.classList.toggle("hidden", !state.soundEnabled);
+      ui.iconSoundOff.classList.toggle("hidden", state.soundEnabled);
+      ui.soundLabelM.textContent = state.soundEnabled ? "On" : "Off";
+
+      updatePegHoverUI();
+    }
+
+    function executeDrop(x, z) {
+      if (state.winner !== EMPTY) return false;
+      const pi = pegIdx(x, z);
+      if (state.heights[pi] >= SIZE) return false;
+
+      const player = state.turn;
+      const res = applyMoveToState(x, z, player);
+      const record = { x, z, y: res.y, ci: res.ci, player };
+      state.history.push(record);
+      state.lastMove = record;
+
+      // Schedule physics drop animation
+      dropAnims.set(res.ci, {
+        startTime: performance.now(),
+        duration: 330,
+        playedLand: false,
+        playedBounce: false,
+        height: res.y,
+        player,
+      });
+
+      if (res.winLine) {
+        state.winner = player;
+        state.winningLine = res.winLine;
+        state.winningSet = new Set(res.winLine);
+        setTimeout(() => playWinChime(), 290);
+      } else if (state.moveCount >= 64) {
+        state.winner = -1;
+      } else {
+        state.turn = player === LIGHT ? DARK : LIGHT;
+      }
+
+      updateHUD();
+      return true;
+    }
+
+    function handlePlayerDrop(x, z) {
+      if (state.winner !== EMPTY || state.aiThinking) return false;
+      if (state.mode === "ai" && state.turn === DARK) return false;
+
+      const ok = executeDrop(x, z);
+      if (!ok) return false;
+
+      if (state.mode === "ai" && state.winner === EMPTY && state.turn === DARK) {
+        state.aiThinking = true;
+        updateHUD();
+        state.aiTimer = setTimeout(() => {
+          state.aiTimer = null;
+          if (state.winner !== EMPTY) {
+            state.aiThinking = false;
+            updateHUD();
+            return;
+          }
+          const mv = chooseAIMove(DARK, state.difficulty);
+          state.aiThinking = false;
+          if (mv) executeDrop(mv.x, mv.z);
+          else updateHUD();
+        }, 420);
+      }
+      return true;
+    }
+
+    function undoMove() {
+      if (state.aiThinking || state.history.length === 0) return;
+      // In vs AI mode, undo both AI reply & human move when it's human's turn
+      const plies = (state.mode === "ai" && state.history.length >= 2 && state.winner !== LIGHT && state.turn === LIGHT) ? 2 : 1;
+      for (let i = 0; i < plies && state.history.length > 0; i++) {
+        const mv = state.history.pop();
+        dropAnims.delete(mv.ci);
+        revertMoveFromState(mv);
+        state.turn = mv.player;
+      }
+      state.winner = EMPTY;
+      state.winningLine = null;
+      state.winningSet.clear();
+      state.lastMove = state.history.length > 0 ? state.history[state.history.length - 1] : null;
+      updateHUD();
+    }
+
+    function newGame() {
+      if (state.aiTimer) {
+        clearTimeout(state.aiTimer);
+        state.aiTimer = null;
+      }
+      state.board.fill(0);
+      state.heights.fill(0);
+      state.lineCount1.fill(0);
+      state.lineCount2.fill(0);
+      state.history = [];
+      dropAnims.clear();
+      state.turn = LIGHT;
+      state.winner = EMPTY;
+      state.winningLine = null;
+      state.winningSet.clear();
+      state.lastMove = null;
+      state.aiThinking = false;
+      state.moveCount = 0;
+      updateHUD();
+    }
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      newGame();
+    }
+
+    function setDifficulty(diff) {
+      state.difficulty = diff;
+      updateHUD();
+    }
+
+    function toggleSpread() {
+      cam.targetSpread = cam.targetSpread > 0.5 ? 0 : 1;
+      updateHUD();
+    }
+
+    function resetCamera() {
+      cam.targetYaw = DEFAULT_CAM.yaw;
+      cam.targetPitch = DEFAULT_CAM.pitch;
+      cam.targetDist = DEFAULT_CAM.dist;
+      cam.targetPan = [...DEFAULT_CAM.pan];
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      updateHUD();
+    }
+
+    // Wire UI events
+    ui.btnModeAI.addEventListener("click", () => setMode("ai"));
+    ui.btnMode2P.addEventListener("click", () => setMode("2p"));
+    ui.btnModeAIM.addEventListener("click", () => setMode("ai"));
+    ui.btnMode2PM.addEventListener("click", () => setMode("2p"));
+    ui.selectDiff.addEventListener("change", (e) => setDifficulty(e.target.value));
+    ui.selectDiffM.addEventListener("change", (e) => setDifficulty(e.target.value));
+    ui.btnUndo.addEventListener("click", undoMove);
+    ui.btnNew.addEventListener("click", newGame);
+    ui.btnPlayAgain.addEventListener("click", newGame);
+    ui.btnSound.addEventListener("click", toggleSound);
+    ui.btnSoundM.addEventListener("click", toggleSound);
+
+    ui.btnDragRotate.addEventListener("click", () => { cam.dragMode = "rotate"; updateHUD(); });
+    ui.btnDragPan.addEventListener("click", () => { cam.dragMode = "pan"; updateHUD(); });
+    ui.btnZoomOut.addEventListener("click", () => { cam.targetDist += 1.4; clampCamTargets(); });
+    ui.btnZoomIn.addEventListener("click", () => { cam.targetDist -= 1.4; clampCamTargets(); });
+    ui.btnSpread.addEventListener("click", toggleSpread);
+    ui.btnResetView.addEventListener("click", resetCamera);
+
+    ui.btnOptions.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const hidden = ui.optionsPopover.classList.toggle("is-hidden");
+      ui.btnOptions.setAttribute("aria-expanded", String(!hidden));
+    });
+    document.addEventListener("click", (e) => {
+      if (!ui.optionsPopover.contains(e.target) && !ui.btnOptions.contains(e.target)) {
+        ui.optionsPopover.classList.add("is-hidden");
+        ui.btnOptions.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    // =========================================================================
+    // 11. Render Loop
+    // =========================================================================
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.floor(window.innerWidth * dpr);
+      const h = Math.floor(window.innerHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawObject(mesh, matType, colorAlpha, seed, winGlow, dimFactor, hoverBoost) {
+      gl.uniformMatrix4fv(loc.uModel, false, modelMat);
+      Mat4.normalFromMat4(normMat, modelMat);
+      gl.uniformMatrix3fv(loc.uNormalMat, false, normMat);
+      gl.uniform1i(loc.uMatType, matType);
+      gl.uniform4f(loc.uColorAlpha, colorAlpha[0], colorAlpha[1], colorAlpha[2], colorAlpha[3]);
+      gl.uniform4f(loc.uSeed, seed[0], seed[1], seed[2], seed[3]);
+      gl.uniform1f(loc.uWinGlow, winGlow);
+      gl.uniform1f(loc.uDimFactor, dimFactor);
+      gl.uniform1f(loc.uHoverBoost, hoverBoost);
+      bindAndDraw(mesh);
+    }
+
+    const ZERO_SEED = [0, 0, 0, 0];
+    const WHITE_OPAQUE = [1, 1, 1, 1];
+    let lastTime = performance.now();
+
+    function renderFrame(now) {
+      const dt = Math.min((now - lastTime) * 0.001, 0.05);
+      lastTime = now;
+
+      resizeCanvas();
+
+      // Smooth damped camera & spread interpolation
+      const damp = 1 - Math.exp(-dt * 11);
+      cam.yaw += (cam.targetYaw - cam.yaw) * damp;
+      cam.pitch += (cam.targetPitch - cam.pitch) * damp;
+      cam.dist += (cam.targetDist - cam.dist) * damp;
+      cam.pan[0] += (cam.targetPan[0] - cam.pan[0]) * damp;
+      cam.pan[1] += (cam.targetPan[1] - cam.pan[1]) * damp;
+      cam.pan[2] += (cam.targetPan[2] - cam.pan[2]) * damp;
+      cam.spread += (cam.targetSpread - cam.spread) * (1 - Math.exp(-dt * 8.5));
+
+      updateCameraMatrices();
+
+      const layout = getBoardLayout(cam.spread);
+      const tSec = now * 0.001;
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.useProgram(prog);
+
+      gl.uniformMatrix4fv(loc.uVP, false, vpMat);
+      gl.uniform3f(loc.uCamPos, camPos[0], camPos[1], camPos[2]);
+      gl.uniform1f(loc.uTime, tSec);
+      gl.uniform1f(loc.uLightTheme, isLightTheme ? 1.0 : 0.0);
+
+      // 1. Soft ground shadow (transparent, depthWrite off)
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.disable(gl.CULL_FACE);
+      Mat4.fromTRS(modelMat, 0, -0.625, 0, 3.85 * layout.baseScaleXZ, 1, 3.85 * layout.baseScaleXZ);
+      drawObject(meshes.shadow, 6, [0, 0, 0, 1], ZERO_SEED, 0, 1, 0);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+
+      // 2. Chamfered honey-oak wooden base
+      Mat4.fromTRS(modelMat, 0, 0, 0, layout.baseScaleXZ, 1, layout.baseScaleXZ);
+      drawObject(meshes.base, 0, WHITE_OPAQUE, ZERO_SEED, 0, 1, 0);
+
+      // 3. Dark socket collars & 16 birch pegs
+      for (let x = 0; x < SIZE; x++) {
+        for (let z = 0; z < SIZE; z++) {
+          const [px, pz] = getPegXZ(x, z, layout);
+          const isHov = hoveredPeg && hoveredPeg.x === x && hoveredPeg.z === z && state.winner === EMPTY && !state.aiThinking;
+          const isLast = state.lastMove && state.lastMove.x === x && state.lastMove.z === z;
+          const full = state.heights[pegIdx(x, z)] >= SIZE;
+
+          // Subtle drilled socket collar on top of base
+          Mat4.fromTRS(modelMat, px, 0.004, pz, 1, 1, 1);
+          drawObject(meshes.socket, 5, [0.22, 0.12, 0.06, 1], ZERO_SEED, 0, 1, 0);
+
+          // Peg dowel
+          Mat4.fromTRS(modelMat, px, 0, pz, 1, layout.pegHeight, 1);
+          const seed = [x * 0.71, z * 1.13, 0, 0];
+          drawObject(meshes.peg, 1, WHITE_OPAQUE, seed, 0, 1, isHov && !full ? 0.35 : 0);
+
+          // Hover or last-move socket ring (drawn slightly lifted)
+          if (isHov || isLast) {
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            Mat4.fromTRS(modelMat, px, 0.012, pz, 1, 1, 1);
+            if (isHov) {
+              const col = full ? [0.88, 0.28, 0.22, 0.72] : [0.98, 0.78, 0.30, 0.88];
+              drawObject(meshes.hoverRing, 5, col, ZERO_SEED, 0.5, 1, 0);
+            } else {
+              drawObject(meshes.hoverRing, 5, [0.95, 0.80, 0.42, 0.42], ZERO_SEED, 0, 1, 0);
+            }
+            gl.disable(gl.BLEND);
+          }
+        }
+      }
+
+      // 4. Placed Wooden Beads (with drop gravity + micro-bounce)
+      const hasWin = state.winner === LIGHT || state.winner === DARK;
+      for (let x = 0; x < SIZE; x++) {
+        for (let z = 0; z < SIZE; z++) {
+          const h = state.heights[pegIdx(x, z)];
+          for (let y = 0; y < h; y++) {
+            const ci = cellIdx(x, z, y);
+            const player = state.board[ci];
+            if (player === EMPTY) continue;
+
+            const [bx, targetY, bz] = getBeadWorldPos(x, z, y, layout);
+            let by = targetY;
+
+            const anim = dropAnims.get(ci);
+            if (anim) {
+              const p = Math.min(1, (now - anim.startTime) / anim.duration);
+              const startY = layout.pegHeight + 0.52;
+              if (p < 0.72) {
+                // Gravity fall
+                const t = p / 0.72;
+                by = startY + (targetY - startY) * (t * t);
+              } else {
+                // Play wood clack right on first impact
+                if (!anim.playedLand) {
+                  anim.playedLand = true;
+                  playWoodClack(anim.height, anim.player, false);
+                }
+                const t = (p - 0.72) / 0.28;
+                const bounce = Math.sin(t * Math.PI) * 0.11 * (1 - t * 0.45);
+                by = targetY + bounce;
+              }
+              if (p >= 1) {
+                if (!anim.playedBounce) {
+                  anim.playedBounce = true;
+                  playWoodClack(anim.height, anim.player, true);
+                }
+                dropAnims.delete(ci);
+                by = targetY;
+              }
+            }
+
+            const isWinBead = state.winningSet.has(ci);
+            const isLastBead = state.lastMove && state.lastMove.ci === ci && !hasWin;
+            const dimFactor = hasWin ? (isWinBead ? 1.0 : 0.46) : 1.0;
+            const winGlow = isWinBead ? 1.0 : 0.0;
+            const seed = [
+              beadSeeds[ci * 4],
+              beadSeeds[ci * 4 + 1],
+              beadSeeds[ci * 4 + 2],
+              beadSeeds[ci * 4 + 3],
+            ];
+            Mat4.fromTRS(modelMat, bx, by, bz, 1, 1, 1);
+            drawObject(
+              meshes.bead,
+              player === LIGHT ? 2 : 3,
+              WHITE_OPAQUE,
+              seed,
+              winGlow,
+              dimFactor,
+              isLastBead ? 0.28 : 0
+            );
+          }
+        }
+      }
+
+      // 5. Golden Winning Line Beam
+      if (hasWin && state.winningLine) {
+        const c0 = idxToCoord(state.winningLine[0]);
+        const c3 = idxToCoord(state.winningLine[3]);
+        const p0 = getBeadWorldPos(c0.x, c0.z, c0.y, layout);
+        const p1 = getBeadWorldPos(c3.x, c3.z, c3.y, layout);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        Mat4.fromSegment(modelMat, p0, p1, 0.068);
+        drawObject(meshes.beam, 5, [1.0, 0.80, 0.22, 0.94], ZERO_SEED, 1.0, 1, 0);
+        gl.disable(gl.BLEND);
+      }
+
+      // 6. Translucent Ghost Preview Bead on Hovered Peg
+      if (hoveredPeg && state.winner === EMPTY && !state.aiThinking) {
+        const h = state.heights[pegIdx(hoveredPeg.x, hoveredPeg.z)];
+        if (h < SIZE) {
+          const [gx, gy, gz] = getBeadWorldPos(hoveredPeg.x, hoveredPeg.z, h, layout);
+          const bob = Math.sin(tSec * 4.2) * 0.035;
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          Mat4.fromTRS(modelMat, gx, gy + bob, gz, 0.985, 0.985, 0.985);
+          const ghostColor = state.turn === LIGHT
+            ? [0.95, 0.80, 0.50, 0.95]
+            : [0.58, 0.31, 0.16, 0.95];
+          drawObject(meshes.bead, 4, ghostColor, ZERO_SEED, 0, 1, 0);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Read-only / testing debug handle
+    window.__GAME_DEBUG__ = {
+      WIN_LINES,
+      getState() {
+        return {
+          turn: state.turn,
+          winner: state.winner,
+          winningLine: state.winningLine,
+          mode: state.mode,
+          difficulty: state.difficulty,
+          moveCount: state.moveCount,
+          aiThinking: state.aiThinking,
+          heights: Array.from(state.heights),
+          camera: {
+            yaw: cam.yaw,
+            pitch: cam.pitch,
+            dist: cam.dist,
+            pan: [...cam.pan],
+            spread: cam.spread,
+            dragMode: cam.dragMode,
+          },
+        };
+      },
+      dropAt(x, z) {
+        return handlePlayerDrop(x, z);
+      },
+      setMode,
+      setDifficulty,
+      setSpread(val) {
+        cam.targetSpread = val ? 1 : 0;
+        updateHUD();
+      },
+      toggleSpread,
+      setCamera({ yaw, pitch, dist, pan }) {
+        if (typeof yaw === "number") cam.targetYaw = cam.yaw = yaw;
+        if (typeof pitch === "number") cam.targetPitch = cam.pitch = pitch;
+        if (typeof dist === "number") cam.targetDist = cam.dist = dist;
+        if (Array.isArray(pan)) { cam.targetPan = [...pan]; cam.pan = [...pan]; }
+        clampCamTargets();
+      },
+      undo: undoMove,
+      newGame,
+      getPegScreenPos(x, z) {
+        updateCameraMatrices();
+        const layout = getBoardLayout(cam.spread);
+        const [px, pz] = getPegXZ(x, z, layout);
+        const p = Mat4.projectPoint(vpMat, px, layout.pegHeight * 0.55, pz);
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: rect.left + (p.ndcX * 0.5 + 0.5) * rect.width,
+          y: rect.top + (0.5 - p.ndcY * 0.5) * rect.height,
+        };
+      },
+    };
+
+    updateHUD();
+    requestAnimationFrame(renderFrame);
+  })();
+  </script>
+</body>
+</html>
